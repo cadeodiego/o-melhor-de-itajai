@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O Melhor de Itajaí — Diagnóstico de Performance & Proposta de Conteúdo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --abyss:#062A30;
+    --abyss-2:#0A3A40;
+    --mist:#E7EEEA;
+    --surface:#F3F7F4;
+    --current:#08C3B0;
+    --current-deep:#067E72;
+    --signal:#FFC23B;
+    --still:#6E8A8F;
+    --ink-70:rgba(6,42,48,.7);
+    --ink-45:rgba(6,42,48,.45);
+    --line:rgba(6,42,48,.14);
+    --line-light:rgba(255,255,255,.16);
+    --maxw:1080px;
+    --display:"Bricolage Grotesque",sans-serif;
+    --body:"Inter",sans-serif;
+    --mono:"Space Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--body);
+    background:var(--mist);
+    color:var(--abyss);
+    line-height:1.65;
+    font-size:17px;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--current);z-index:100;transition:width .1s linear}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 32px}
+  section{padding:84px 0}
+  .dark{background:var(--abyss);color:var(--mist)}
+  .dark .eyebrow,.tldr .eyebrow{color:var(--current)}
+  .dark .lead,.tldr .lead{color:rgba(231,238,234,.78)}
+  .tldr .eyebrow .coord{color:rgba(231,238,234,.4)}
+
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--current-deep);display:flex;align-items:center;gap:10px;margin-bottom:22px;flex-wrap:wrap}
+  .eyebrow .coord{color:var(--ink-45)}
+  .dark .eyebrow .coord{color:rgba(231,238,234,.4)}
+  .eyebrow .tick{display:inline-block;width:22px;height:1px;background:currentColor;opacity:.5}
+
+  h1,h2,h3,h4{font-family:var(--display);font-weight:700;line-height:1.04;letter-spacing:-.02em}
+  h2{font-size:clamp(30px,5vw,52px);margin-bottom:26px}
+  h3{font-size:clamp(21px,2.6vw,28px);margin-bottom:14px;font-weight:700}
+  h4{font-size:18px;font-weight:700;margin-bottom:8px}
+  p{margin-bottom:16px}
+  .lead{font-size:clamp(18px,2.1vw,22px);line-height:1.5;color:var(--ink-70);max-width:780px;font-weight:400}
+  strong{font-weight:600}
+  .accent{color:var(--current-deep)}
+  .dark .accent{color:var(--current)}
+  .muted{color:var(--ink-45)}
+
+  /* ---------- COVER ---------- */
+  .cover{background:var(--abyss);color:var(--mist);min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:48px 0;position:relative;overflow:hidden}
+  .cover .grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(8,195,176,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(8,195,176,.06) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(circle at 70% 40%,black,transparent 75%)}
+  .cover-top{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(231,238,234,.55);position:relative;z-index:2;gap:16px;flex-wrap:wrap}
+  .cover-mid{position:relative;z-index:2}
+  .cover h1{font-size:clamp(44px,9vw,104px);font-weight:800;letter-spacing:-.035em;line-height:.96}
+  .cover h1 em{font-style:normal;color:var(--current)}
+  .cover .sub{font-size:clamp(18px,2.3vw,24px);color:rgba(231,238,234,.75);margin-top:24px;max-width:640px;font-weight:400}
+  .cover-bot{display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:2;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(231,238,234,.55);gap:16px;flex-wrap:wrap}
+  .badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-light);border-radius:100px;padding:8px 16px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--current)}
+  .brandmark{display:flex;align-items:center;gap:14px;margin-bottom:30px}
+  .brandmark img{height:72px;width:auto;display:block;filter:drop-shadow(0 2px 12px rgba(0,0,0,.25))}
+  .brandmark .wm{display:none;align-items:center;gap:12px;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.01em;color:var(--mist)}
+  .brandmark .wm .slash{color:var(--current);font-size:30px;line-height:1}
+  .footmark img{height:24px;width:auto;display:block;opacity:.85}
+  .pulse{width:7px;height:7px;border-radius:50%;background:var(--current);box-shadow:0 0 0 0 rgba(8,195,176,.6);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(8,195,176,.5)}70%{box-shadow:0 0 0 9px rgba(8,195,176,0)}100%{box-shadow:0 0 0 0 rgba(8,195,176,0)}}
+
+  /* ---------- PANORAMA ---------- */
+  .tldr{background:var(--abyss-2);color:var(--mist)}
+  .tldr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--line-light);border:1px solid var(--line-light);border-radius:16px;overflow:hidden;margin-top:8px}
+  .tldr-cell{background:var(--abyss);padding:28px 26px}
+  .tldr-cell .n{font-family:var(--display);font-weight:800;font-size:46px;color:var(--current);line-height:1;letter-spacing:-.03em}
+  .tldr-cell .n .u{font-size:20px;color:var(--signal)}
+  .tldr-cell .k{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:rgba(231,238,234,.6);margin-top:12px;text-transform:uppercase;line-height:1.4}
+  .tldr-cell .delta{display:inline-block;font-family:var(--mono);font-size:12px;color:var(--current);margin-top:8px}
+
+  /* ---------- cards ---------- */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:30px}
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .tag{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.04em;padding:6px 13px;border-radius:100px;margin:0 6px 8px 0}
+  .tag.is{background:rgba(8,195,176,.14);color:var(--current-deep)}
+  .tag.isnot{background:rgba(110,138,143,.16);color:#4a6066;text-decoration:line-through;text-decoration-color:rgba(110,138,143,.6)}
+  .stat-inline{font-family:var(--display);font-weight:800;color:var(--current-deep)}
+
+  /* ---------- bar charts ---------- */
+  .bars{margin-top:8px}
+  .bar-row{margin:14px 0}
+  .bar-label{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}
+  .bar-label .v{font-family:var(--mono);font-weight:700;color:var(--current-deep)}
+  .dark .bar-label .v{color:var(--current)}
+  .bar-track{height:10px;border-radius:100px;background:rgba(6,42,48,.1);overflow:hidden}
+  .dark .bar-track{background:rgba(255,255,255,.1)}
+  .bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--current-deep),var(--current))}
+  .bar-fill.signal{background:linear-gradient(90deg,#d99500,var(--signal))}
+  .bar-fill.still{background:var(--still)}
+
+  /* ---------- split good/bad ---------- */
+  .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .split .col{border-radius:16px;padding:30px}
+  .col.good{background:rgba(8,195,176,.08);border:1px solid rgba(8,195,176,.3)}
+  .col.bad{background:rgba(255,194,59,.1);border:1px solid rgba(255,194,59,.45)}
+  .col h4{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px}
+  .col.good h4{color:var(--current-deep)}
+  .col.bad h4{color:#9a6a00}
+  .col ul{list-style:none}
+  .col li{padding:12px 0 12px 28px;position:relative;border-top:1px solid var(--line);font-size:16px}
+  .col li:first-child{border-top:none}
+  .col li::before{position:absolute;left:0;top:11px;font-family:var(--mono);font-size:13px}
+  .col.good li::before{content:"↗";color:var(--current-deep);font-weight:700}
+  .col.bad li::before{content:"!";color:#c08a00;font-weight:700}
+
+  /* ---------- top content list ---------- */
+  .rank{list-style:none;margin-top:8px}
+  .rank li{display:flex;align-items:center;gap:18px;padding:16px 0;border-top:1px solid var(--line)}
+  .rank li:first-child{border-top:none}
+  .rank .pos{font-family:var(--display);font-weight:800;font-size:26px;color:var(--current-deep);width:40px;flex-shrink:0;letter-spacing:-.03em}
+  .rank .ti{flex:1}
+  .rank .ti .t{font-weight:600}
+  .rank .ti .d{font-family:var(--mono);font-size:12px;color:var(--ink-45);margin-top:2px}
+  .rank .metric{font-family:var(--display);font-weight:800;font-size:22px;color:var(--abyss);text-align:right;white-space:nowrap}
+  .rank .metric .u{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--ink-45);display:block;letter-spacing:.04em}
+
+  /* ---------- two voices ---------- */
+  .voices{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+  .voice{border-radius:16px;padding:30px}
+  .voice.brand{background:var(--abyss-2);color:var(--mist);border:1px solid var(--line-light)}
+  .voice.guide{background:rgba(8,195,176,.1);border:1px solid rgba(8,195,176,.4)}
+  .voice .role{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+  .voice.brand .role{color:rgba(231,238,234,.6)}
+  .voice.guide .role{color:var(--current-deep)}
+  .voice .name{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.02em;margin-bottom:14px}
+  .voice.guide .name{color:var(--current-deep)}
+  .voice ul{list-style:none;font-size:15px}
+  .voice li{padding:8px 0;border-top:1px solid var(--line)}
+  .voice.brand li{border-top:1px solid var(--line-light)}
+  .voice li:first-child{border-top:none}
+  @media(max-width:680px){.voices{grid-template-columns:1fr}}
+
+  /* ---------- pillars ---------- */
+  .pillar{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px 28px;display:flex;gap:22px;align-items:flex-start;margin-bottom:14px}
+  .pillar .num{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--current-deep);border:1px solid var(--line);border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .pillar .body h4{margin-bottom:4px}
+  .pillar .body p{margin-bottom:0;font-size:16px;color:var(--ink-70)}
+  .pillar.lead-pillar{background:var(--abyss);color:var(--mist);border-color:var(--abyss)}
+  .pillar.lead-pillar .num{color:var(--current);border-color:var(--line-light)}
+  .pillar.lead-pillar .body p{color:rgba(231,238,234,.8)}
+
+  /* ---------- matriz CSD ---------- */
+  .csd{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px}
+  .csd .c{border-radius:16px;padding:28px;border:1px solid var(--line);background:var(--surface)}
+  .csd .c.cer{border-color:rgba(8,195,176,.3);background:rgba(8,195,176,.06)}
+  .csd .c.sup{border-color:rgba(255,194,59,.4);background:rgba(255,194,59,.08)}
+  .csd .c h4{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+  .csd .c .sub{font-size:13px;color:var(--ink-45);margin-bottom:16px;font-family:var(--mono)}
+  .csd .c.cer h4{color:var(--current-deep)}
+  .csd .c.sup h4{color:#946400}
+  .csd .c.duv h4{color:#4a6066}
+  .csd ul{list-style:none}
+  .csd li{padding:11px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45}
+  .csd li:first-child{border-top:none}
+  @media(max-width:760px){.csd{grid-template-columns:1fr}}
+
+  /* ---------- funil de conteúdo ---------- */
+  .funnel{margin-top:36px;display:flex;flex-direction:column;gap:13px;align-items:center}
+  .funnel .stage{border-radius:14px;padding:22px 30px;border:1px solid var(--line-light);background:rgba(255,255,255,.045);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  .funnel .stage.s1{width:100%}
+  .funnel .stage.s2{width:88%}
+  .funnel .stage.s3{width:76%}
+  .funnel .stage.s4{width:64%;background:rgba(255,194,59,.1);border-color:rgba(255,194,59,.4)}
+  .funnel .stage.s5{width:52%;background:rgba(8,195,176,.12);border-color:rgba(8,195,176,.4)}
+  .funnel .stage .lft{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .funnel .stage .step{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--current)}
+  .funnel .stage.s4 .step{color:var(--signal)}
+  .funnel .stage .nm{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.01em;color:var(--mist)}
+  .funnel .stage .pil{font-size:13px;color:rgba(231,238,234,.62)}
+  .funnel .stage .kpi{font-family:var(--mono);font-size:12px;color:rgba(231,238,234,.8);text-align:right;white-space:nowrap;line-height:1.5}
+  .funnel .stage .kpi b{font-family:var(--display);font-weight:800;font-size:16px;color:var(--current);display:block}
+  .funnel .stage.s4 .kpi b{color:var(--signal)}
+  @media(max-width:680px){.funnel .stage{width:100% !important;flex-direction:column;align-items:flex-start}.funnel .stage .kpi{text-align:left}}
+
+  /* ---------- table ---------- */
+  table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+  th,td{text-align:left;padding:15px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-45)}
+  td:first-child{font-weight:600;white-space:nowrap}
+
+  /* ---------- steps ---------- */
+  .steps{counter-reset:step;list-style:none;margin-top:10px}
+  .steps li{position:relative;padding:22px 0 22px 64px;border-top:1px solid var(--line-light)}
+  .steps li:first-child{border-top:none}
+  .steps li::before{counter-increment:step;content:counter(step,decimal-leading-zero);position:absolute;left:0;top:22px;font-family:var(--mono);font-size:13px;color:var(--current);border:1px solid var(--line-light);border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center}
+  .steps h4{margin-bottom:4px}
+  .steps p{margin-bottom:0;color:rgba(231,238,234,.72);font-size:15px}
+
+  .pull{font-family:var(--display);font-weight:700;font-size:clamp(24px,3.4vw,38px);line-height:1.16;letter-spacing:-.02em;max-width:880px}
+  .pull em{font-style:normal;color:var(--current)}
+
+  /* footer */
+  footer{background:var(--abyss);color:rgba(231,238,234,.6);padding:56px 0;font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;text-transform:uppercase}
+  footer .brand{color:var(--current);font-weight:700}
+
+  .note{font-family:var(--mono);font-size:12px;color:var(--ink-45);margin-top:18px;letter-spacing:.02em}
+  .dark .note,.tldr .note{color:rgba(231,238,234,.45)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<!-- COVER -->
+<header class="cover">
+  <div class="grid-bg"></div>
+  <div class="wrap cover-top">
+    <span>/PLAN · Planejamento Estratégico</span>
+    <span>Conta · @omelhordeitajai</span>
+  </div>
+  <div class="wrap cover-mid">
+    <div class="brandmark">
+      <img src="assets/logo-omelhor.png" alt="O Melhor de Itajaí" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <span class="wm"><span class="slash">/</span>O Melhor de Itajaí</span>
+    </div>
+    <div class="badge"><span class="pulse"></span>Diagnóstico · Junho 2026</div>
+    <h1 style="margin-top:26px">Os números<br>já apontaram <em>a rota.</em></h1>
+    <p class="sub">Diagnóstico de performance e proposta de conteúdo para O Melhor de Itajaí — o que os últimos 30 dias revelaram e o caminho pra transformar alcance em hábito.</p>
+  </div>
+  <div class="wrap cover-bot">
+    <span>Período analisado · 20 mai – 18 jun 2026</span>
+    <span>Fonte · Instagram Insights</span>
+  </div>
+</header>
+
+<!-- 00 PANORAMA -->
+<section class="tldr">
+  <div class="wrap">
+    <div class="eyebrow"><span class="tick"></span>00 — Panorama <span class="coord">// os 30 dias em números</span></div>
+    <h2>Não é promessa. É o que já aconteceu.</h2>
+    <p class="lead">Sem grande investimento em mídia (apenas 3,5% das visualizações vieram de anúncios), a página virou uma máquina de descoberta. O alcance não é o problema — é a matéria-prima.</p>
+    <div class="tldr-grid">
+      <div class="tldr-cell"><div class="n">275<span class="u">,8 mil</span></div><div class="k">Visualizações</div><span class="delta">96,5% orgânicas</span></div>
+      <div class="tldr-cell"><div class="n">28,4<span class="u">mil</span></div><div class="k">Contas alcançadas</div><span class="delta">+301,7%</span></div>
+      <div class="tldr-cell"><div class="n">19,9<span class="u">mil</span></div><div class="k">Interações</div><span class="delta">curtir · salvar · compartilhar</span></div>
+      <div class="tldr-cell"><div class="n">5.219</div><div class="k">Compartilhamentos</div><span class="delta">o conteúdo viaja sozinho</span></div>
+      <div class="tldr-cell"><div class="n">1.349</div><div class="k">Salvamentos</div><span class="delta">guardado pra usar depois</span></div>
+      <div class="tldr-cell"><div class="n">1.566</div><div class="k">Visitas ao perfil</div><span class="delta">+333,8%</span></div>
+    </div>
+    <p class="note">Período: 20 mai – 18 jun 2026 · comparativo vs. mês anterior · dados nativos do Instagram.</p>
+  </div>
+</section>
+
+<!-- 01 LEITURA -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow"><span class="tick"></span>01 — A leitura <span class="coord">// o que os dados dizem</span></div>
+    <h2>A página descobriu o formato que funciona — antes da estratégia.</h2>
+    <p class="lead">Três fatos saltam dos números e definem tudo o que vem depois:</p>
+    <div class="grid-3" style="margin-top:32px">
+      <div class="card">
+        <div class="n" style="font-family:var(--display);font-weight:800;font-size:44px;color:var(--current-deep);letter-spacing:-.03em">91,3%</div>
+        <h4 style="margin-top:10px">Alcança quem ainda não segue</h4>
+        <p class="muted" style="font-size:15px;margin:0">A página não fala só pra própria bolha — ela conquista território novo todo dia. É topo de funil em estado puro.</p>
+      </div>
+      <div class="card">
+        <div class="n" style="font-family:var(--display);font-weight:800;font-size:44px;color:var(--current-deep);letter-spacing:-.03em">98,2%</div>
+        <h4 style="margin-top:10px">Tudo acontece no Reels</h4>
+        <p class="muted" style="font-size:15px;margin:0">Vídeo curto, em primeira pessoa, é o motor. Posts e Stories somam menos de 2% do alcance. O formato campeão já está definido.</p>
+      </div>
+      <div class="card">
+        <div class="n" style="font-family:var(--display);font-weight:800;font-size:44px;color:var(--current-deep);letter-spacing:-.03em">6.568</div>
+        <h4 style="margin-top:10px">Salvos + compartilhados</h4>
+        <p class="muted" style="font-size:15px;margin:0">As duas métricas que mais importam num guia: o conteúdo é guardado pra usar e passado adiante. É utilidade, não só entretenimento.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 DESCOBERTA -->
+<section class="dark">
+  <div class="wrap">
+    <div class="eyebrow"><span class="tick"></span>02 — A engrenagem <span class="coord">// como o alcance se move</span></div>
+    <h2>Uma máquina de descoberta movida a Reels.</h2>
+    <p class="lead">Onde a atenção realmente acontece — por formato. Reels não é uma aposta: é praticamente a única coisa que entrega.</p>
+    <div class="grid-2" style="margin-top:32px;align-items:start">
+      <div>
+        <h4 style="font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--current);margin-bottom:18px">Visualizações por formato</h4>
+        <div class="bars">
+          <div class="bar-row"><div class="bar-label"><span>Reels</span><span class="v">98,2%</span></div><div class="bar-track"><div class="bar-fill" style="width:98.2%"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Posts</span><span class="v">1,2%</span></div><div class="bar-track"><div class="bar-fill still" style="width:6%"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Stories</span><span class="v">0,7%</span></div><div class="bar-track"><div class="bar-fill still" style="width:4%"></div></div></div>
+        </div>
+      </div>
+      <div>
+        <h4 style="font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--current);margin-bottom:18px">De onde vêm as visualizações</h4>
+        <div class="bars">
+          <div class="bar-row"><div class="bar-label"><span>Não seguidores</span><span class="v">91,3%</span></div><div class="bar-track"><div class="bar-fill" style="width:91.3%"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Seguidores</span><span class="v">8,7%</span></div><div class="bar-track"><div class="bar-fill signal" style="width:8.7%"></div></div></div>
+        </div>
+        <p style="margin-top:22px;color:rgba(231,238,234,.78);font-size:16px">Os <strong style="color:var(--current)">5.219 compartilhamentos</strong> são o combustível: cada vez que alguém manda um Reel pra um amigo, o algoritmo entende que aquilo é útil e entrega pra mais gente fora da base. É assim que se chega a 28 mil contas novas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 PÚBLICO -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow"><span class="tick"></span>03 — Quem está do outro lado <span class="coord">// o público</span></div>
+    <h2>Um público local, adulto e com poder de decisão.</h2>
+    <p class="lead">Não é uma audiência de passagem. É exatamente quem decide onde comer no fim de semana, onde levar a família e o que indicar pra quem chega.</p>
+    <div class="grid-3" style="margin-top:32px">
+      <div class="card">
+        <h4 style="font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-45);margin-bottom:16px">Faixa etária</h4>
+        <div class="bars">
+          <div class="bar-row"><div class="bar-label"><span>35–44</span><span class="v">31,7%</span></div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>45–54</span><span class="v">29,8%</span></div><div class="bar-track"><div class="bar-fill" style="width:94%"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>55–64</span><span class="v">16,3%</span></div><div class="bar-track"><div class="bar-fill" style="width:51%"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>25–34</span><span class="v">15,1%</span></div><div class="bar-track"><div class="bar-fill" style="width:48%"></div></div></div>
+        </div>
+        <p class="note">61,5% têm entre 35 e 54 anos.</p>
+      </div>
+      <div class="card">
+        <h4 style="font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-45);margin-bottom:16px">Principais cidades <span style="text-transform:none;letter-spacing:0">(novos seguidores)</span></h4>
+        <div class="bars">
+          <div class="bar-row"><div class="bar-label"><span>Itajaí</span><span class="v">55,5%</span></div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Balneário Camboriú</span><span class="v">5,7%</span></div><div class="bar-track"><div class="bar-fill" style="width:10%"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Navegantes</span><span class="v">3,7%</span></div><div class="bar-track"><div class="bar-fill" style="width:7%"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Brusque</span><span class="v">3,2%</span></div><div class="bar-track"><div class="bar-fill" style="width:6%"></div></div></div>
+        </div>
+        <p class="note">Base fortemente local — e crescendo na região.</p>
+      </div>
+      <div class="card">
+        <h4 style="font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-45);margin-bottom:16px">Gênero</h4>
+        <div class="bars">
+          <div class="bar-row"><div class="bar-label"><span>Mulheres</span><span class="v">63,3%</span></div><div class="bar-track"><div class="bar-fill" style="width:63.3%"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Homens</span><span class="v">36,7%</span></div><div class="bar-track"><div class="bar-fill signal" style="width:36.7%"></div></div></div>
+        </div>
+        <p style="margin-top:18px;font-size:15px;color:var(--ink-70)">Mulheres de 35 a 54, de Itajaí: o público que organiza o programa da família e da turma de amigos. Quem essa página alcança, decide.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 O QUE PERFORMOU -->
+<section class="dark">
+  <div class="wrap">
+    <div class="eyebrow"><span class="tick"></span>04 — O que performou <span class="coord">// o padrão vencedor</span></div>
+    <h2>Sempre a mesma fórmula: "olha o que eu encontrei".</h2>
+    <p class="lead">Os conteúdos de maior alcance no período não têm tema em comum — têm formato em comum. Descoberta em primeira pessoa, com lugar, prato e preço na mão.</p>
+    <ol class="rank" style="margin-top:32px;color:var(--mist)">
+      <li><span class="pos">1</span><div class="ti"><div class="t">"Encontrei esta cafeteria escondida em Itajaí"</div><div class="d">02 jun · descoberta gastronômica</div></div><div class="metric" style="color:var(--current)">33 mil<span class="u">visualizações</span></div></li>
+      <li><span class="pos">2</span><div class="ti"><div class="t">"Descobri uma cafeteria"</div><div class="d">25 mai · descoberta gastronômica</div></div><div class="metric" style="color:var(--current)">24 mil<span class="u">visualizações</span></div></li>
+      <li><span class="pos">3</span><div class="ti"><div class="t">"Vale mesmo a pena?" (bolo / café)</div><div class="d">26 mai · teste de experiência</div></div><div class="metric" style="color:var(--current)">24 mil<span class="u">visualizações</span></div></li>
+      <li><span class="pos">4</span><div class="ti"><div class="t">"Esse combo por R$42,90 tá surreal!"</div><div class="d">21 mai · achado com preço</div></div><div class="metric" style="color:var(--current)">22 mil<span class="u">visualizações</span></div></li>
+      <li><span class="pos">5</span><div class="ti"><div class="t">Turismo Religioso em Itajaí</div><div class="d">16 jun · maior conversor de seguidores: +66</div></div><div class="metric" style="color:var(--signal)">+66<span class="u">novos seguidores</span></div></li>
+    </ol>
+    <p style="margin-top:28px;color:rgba(231,238,234,.78);font-size:16px;max-width:780px">Repare no nº 5: <strong style="color:var(--signal)">Turismo Religioso</strong> não foi o de maior alcance, mas foi o que <strong style="color:var(--signal)">mais converteu em seguidor</strong>. Pista clara — quando o conteúdo sai do café e entra em <em style="font-style:normal;color:var(--current)">o que fazer na cidade</em>, ele puxa quem quer ficar, não só quem passa.</p>
+  </div>
+</section>
+
+<!-- 05 DIAGNÓSTICO -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow"><span class="tick"></span>05 — O balanço <span class="coord">// força e lacuna</span></div>
+    <h2>O motor está ligado. Falta direção e captura.</h2>
+    <p class="lead">A página acertou o difícil — produzir conteúdo que viaja. O que falta é o que se resolve com estratégia, não com sorte.</p>
+    <div class="split" style="margin-top:32px">
+      <div class="col good">
+        <h4>O que já funciona</h4>
+        <ul>
+          <li>Formato campeão validado: Reels de descoberta em primeira pessoa</li>
+          <li>Alcance orgânico altíssimo — 96,5% sem depender de mídia paga</li>
+          <li>Conteúdo com utilidade real: 6.568 salvamentos + compartilhamentos</li>
+          <li>Público local, adulto e decisor — exatamente quem consome a cidade</li>
+          <li>Produção feita internamente, no custo que agências cobram caro</li>
+        </ul>
+      </div>
+      <div class="col bad">
+        <h4>O que precisa virar estratégia</h4>
+        <ul>
+          <li>Apenas 8 toques em links externos: o alcance não vira ação fora do app</li>
+          <li>91,3% alcançado não segue — falta um motivo claro pra seguir e voltar</li>
+          <li>Conteúdo concentrado em café: um pilar só, risco de saturação</li>
+          <li>Sem ritmo editorial definido — o que viralizou foi padrão, não plano</li>
+          <li>Stories e posts subutilizados pra reter e relacionar com a base</li>
+        </ul>
+      </div>
+    </div>
+    <p class="pull" style="margin-top:48px;color:var(--abyss)">A pergunta não é mais "como ter alcance".<br>É <em style="font-style:normal;color:var(--current-deep)">"como transformar esse alcance em hábito"</em> — gente que segue, salva, volta e vai até o lugar.</p>
+  </div>
+</section>
+
+<!-- 06 MATRIZ CSD -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow"><span class="tick"></span>06 — Matriz CSD <span class="coord">// o que sabemos, achamos e ignoramos</span></div>
+    <h2>Separando o que é dado do que é aposta.</h2>
+    <p class="lead">Antes de decidir, vale honestidade: o que os números já provam, o que é leitura estratégica a validar e o que ainda não sabemos — e precisa virar pergunta de teste.</p>
+    <div class="csd">
+      <div class="c cer">
+        <h4>Certezas</h4>
+        <div class="sub">comprovado pelos dados</div>
+        <ul>
+          <li>Reels de descoberta em 1ª pessoa é o formato que entrega (98,2% das views)</li>
+          <li>O alcance é orgânico e cresce forte (+301,7%, só 3,5% via anúncio)</li>
+          <li>O conteúdo tem utilidade real — é salvo e compartilhado (6.568)</li>
+          <li>A audiência é local, adulta (35–54) e majoritariamente feminina</li>
+          <li>Gastronomia/café é o motor atual de alcance</li>
+        </ul>
+      </div>
+      <div class="c sup">
+        <h4>Suposições</h4>
+        <div class="sub">leitura a validar</div>
+        <ul>
+          <li>O público quer roteiros além do café ("o que fazer", família, fim de semana)</li>
+          <li>Conteúdo de "o que fazer" converte mais seguidor (pista: turismo religioso)</li>
+          <li>Há apetite de negócios locais por parcerias e indicação</li>
+          <li>Stories e posts podem reter a base que o Reels atrai</li>
+          <li>Faltam motivos claros pra seguir — não falta interesse</li>
+        </ul>
+      </div>
+      <div class="c duv">
+        <h4>Dúvidas</h4>
+        <div class="sub">o que precisamos descobrir</div>
+        <ul>
+          <li>Por que só 8 toques em link? Oferta fraca, posição ou ausência de CTA?</li>
+          <li>Qual a taxa real de conversão de alcance em seguidor?</li>
+          <li>O que faz alguém sair do app e ir até o lugar indicado?</li>
+          <li>Qual a capacidade de produção pra sustentar 5 pilares?</li>
+          <li>Que modelo de parceria local é viável e desejável?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 PAPEL DA PÁGINA / DUAS VOZES -->
+<section class="dark">
+  <div class="wrap">
+    <div class="eyebrow"><span class="tick"></span>07 — O papel da página <span class="coord">// onde ela é imbatível</span></div>
+    <h2>O Melhor de Itajaí não é a marca da cidade. É o guia dela.</h2>
+    <p class="lead">Itajaí se comunica em duas vozes que não competem — se completam. Entender esse papel é o que dá foco à página e a torna insubstituível.</p>
+    <div class="voices">
+      <div class="voice brand">
+        <div class="role">A marca do destino</div>
+        <div class="name">A Cidade Maix Quirida</div>
+        <ul>
+          <li>Responde "por que amar Itajaí?"</li>
+          <li>Olhar de cima — identidade e orgulho</li>
+          <li>Desperta o desejo</li>
+          <li>Tom autoral, emocional, peixeirês</li>
+        </ul>
+      </div>
+      <div class="voice guide">
+        <div class="role">O guia do destino</div>
+        <div class="name">O Melhor de Itajaí</div>
+        <ul>
+          <li>Responde "o que fazer em Itajaí?"</li>
+          <li>Olhar de dentro — prático e cotidiano</li>
+          <li>Converte desejo em visita e consumo</li>
+          <li>Tom curador, amigo, direto</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:30px;color:rgba(231,238,234,.82);font-size:18px;max-width:820px">Uma faz você <strong style="color:var(--current)">querer</strong> Itajaí. A outra te diz <strong style="color:var(--current)">exatamente onde ir</strong>. E os dados provam: O Melhor de Itajaí já é, na prática, o guia — descoberta, indicação, "vale a pena?", endereço, preço. Não precisa virar outra coisa. Precisa fazer isso de propósito.</p>
+  </div>
+</section>
+
+<!-- 08 PILARES DE CONTEÚDO -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow"><span class="tick"></span>08 — Proposta de conteúdo <span class="coord">// os pilares do guia</span></div>
+    <h2>Cinco pilares pra escalar sem sair da fórmula.</h2>
+    <p class="lead">O mesmo formato que já funciona — descoberta em primeira pessoa — aplicado a cinco territórios. Assim a página cresce sem saturar no café e sem perder a cara.</p>
+    <div style="margin-top:32px">
+      <div class="pillar lead-pillar">
+        <div class="num">01</div>
+        <div class="body"><h4>Onde comer <span style="font-family:var(--mono);font-size:12px;color:var(--current);letter-spacing:.06em">· o carro-chefe</span></h4><p>Frutos do mar, bares, cafés, achados gastronômicos. Indicação concreta — nome, lugar, o que pedir, quanto custa. O motor que já gira: mantido, nunca o único.</p></div>
+      </div>
+      <div class="pillar">
+        <div class="num">02</div>
+        <div class="body"><h4>O que fazer</h4><p>Roteiros salváveis: o dia perfeito, com crianças, à noite, num fim de semana, na chuva. É o pilar que mais converte seguidor — como provou o conteúdo de turismo religioso.</p></div>
+      </div>
+      <div class="pillar">
+        <div class="num">03</div>
+        <div class="body"><h4>Achados locais</h4><p>Comércio, lojas, serviços, pequenos negócios. O "descobri esse lugar" — valoriza quem é de Itajaí e movimenta a economia local. Abre caminho pra parcerias e monetização.</p></div>
+      </div>
+      <div class="pillar">
+        <div class="num">04</div>
+        <div class="body"><h4>Agenda da semana</h4><p>O que rola agora: programação, eventos, novidades. Utilidade pura e alta recorrência — o motivo pra seguir e voltar toda semana. Ataca direto a lacuna de retenção.</p></div>
+      </div>
+      <div class="pillar">
+        <div class="num">05</div>
+        <div class="body"><h4>Indica quem é daqui</h4><p>Curadoria + comunidade. "Perguntei pros itajaienses onde comer camarão" — a recomendação dos seguidores vira acervo da página. Prova social que nenhum concorrente copia.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 FUNIL DE CONTEÚDO -->
+<section class="dark">
+  <div class="wrap">
+    <div class="eyebrow"><span class="tick"></span>09 — Funil de conteúdo <span class="coord">// do alcance ao hábito</span></div>
+    <h2>Cada pilar tem um trabalho dentro da jornada.</h2>
+    <p class="lead">Os 5 pilares não competem por atenção — ocupam etapas diferentes do funil. Do topo (ser descoberto) à base (virar acervo da cidade), com a conversão no meio: exatamente onde hoje está a maior lacuna.</p>
+    <div class="funnel">
+      <div class="stage s1">
+        <div class="lft"><span class="step">Topo · Descoberta</span><span class="nm">Ser encontrado por quem não segue</span><span class="pil">Pilares: Onde comer · O que fazer</span></div>
+        <div class="kpi"><b>91,3%</b>do alcance em não-seguidores</div>
+      </div>
+      <div class="stage s2">
+        <div class="lft"><span class="step">Interesse</span><span class="nm">Virar referência que se guarda</span><span class="pil">Pilar: Achados locais</span></div>
+        <div class="kpi"><b>1.349</b>salvamentos no mês</div>
+      </div>
+      <div class="stage s3">
+        <div class="lft"><span class="step">Relacionamento</span><span class="nm">Dar motivo pra seguir e voltar</span><span class="pil">Pilar: Agenda da semana</span></div>
+        <div class="kpi"><b>+334%</b>visitas ao perfil</div>
+      </div>
+      <div class="stage s4">
+        <div class="lft"><span class="step">Conversão · a lacuna</span><span class="nm">Levar da tela até o lugar</span><span class="pil">Link na bio · parcerias locais · CTA</span></div>
+        <div class="kpi"><b>só 8</b>toques em link hoje</div>
+      </div>
+      <div class="stage s5">
+        <div class="lft"><span class="step">Base · Comunidade</span><span class="nm">Virar o acervo vivo da cidade</span><span class="pil">Pilar: Indica quem é daqui (UGC)</span></div>
+        <div class="kpi"><b>5.219</b>compartilhamentos</div>
+      </div>
+    </div>
+    <p style="margin-top:30px;color:rgba(231,238,234,.78);font-size:16px;max-width:820px">O topo já está resolvido — a página é uma máquina de descoberta. O trabalho de estratégia mora no <strong style="color:var(--signal)">estrangulamento da conversão</strong>: transformar 28 mil alcançados em gente que segue, volta e vai ao lugar.</p>
+  </div>
+</section>
+
+<!-- 10 COMPLEMENTARIDADE -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow"><span class="tick"></span>10 — Sem colisão <span class="coord">// o mesmo tema, dois papéis</span></div>
+    <h2>A prova de que as duas vozes andam juntas.</h2>
+    <p class="lead">Pega-se a mesma pauta e trata-se por ângulos que se completam, nunca se repetem. A marca abre o desejo; o guia entrega o caminho.</p>
+    <div class="card" style="margin-top:28px;padding:8px 30px">
+      <table>
+        <thead><tr><th>Tema</th><th>A Cidade Maix Quirida faz…</th><th>O Melhor de Itajaí faz…</th></tr></thead>
+        <tbody>
+          <tr><td>Marejada</td><td>O convite emocional, o orgulho, a narrativa da festa</td><td>O guia: horários, o que comer, como chegar</td></tr>
+          <tr><td>Frutos do mar</td><td>A cultura açoriana, a tradição do mar</td><td><em>O</em> restaurante, o prato, o endereço</td></tr>
+          <tr><td>Praia Brava</td><td>O pôr do sol cinematográfico</td><td>"O que fazer na Brava num domingo"</td></tr>
+          <tr><td>Réveillon</td><td>A magia da virada na cidade</td><td>Onde assistir, onde comer, onde estacionar</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:24px;font-size:16px;color:var(--ink-70);max-width:820px">Regra de ouro: a marca <strong>não indica negócio específico</strong>; o guia <strong>não faz manifesto da cidade</strong>. Mesma pauta, enquadramento diferente, dias diferentes. E sempre que faz sentido, uma puxa a outra — viram ecossistema, não concorrentes.</p>
+  </div>
+</section>
+
+<!-- 11 PRÓXIMOS PASSOS -->
+<section class="dark">
+  <div class="wrap">
+    <div class="eyebrow"><span class="tick"></span>11 — A rota <span class="coord">// próximos passos</span></div>
+    <h2>De máquina de alcance a guia oficial da cidade.</h2>
+    <p class="lead">O alcance já existe. O trabalho agora é dar a ele estrutura, ritmo e captura. Quatro frentes pra começar:</p>
+    <ol class="steps" style="margin-top:24px">
+      <li><h4>Calendário editorial por pilar</h4><p>Definir frequência e ritmo semanal de cada um dos 5 pilares — pra escalar sem depender de inspiração e sem saturar no café.</p></li>
+      <li><h4>Guia de voz do "anfitrião descobridor"</h4><p>Padronizar como a página escreve legenda e roteiriza Reel — primeira pessoa, especificidade (lugar, prato, preço), convite. A voz que já funciona, agora replicável.</p></li>
+      <li><h4>Estratégia de captura e conversão</h4><p>Transformar alcance em ação: CTA pra seguir, link na bio com curadoria, sequência de Stories pra reter, primeiras parcerias com negócios locais.</p></li>
+      <li><h4>Ecossistema com a marca-destino</h4><p>Coordenar cross-promotion deliberada com a comunicação institucional de Itajaí — sem sobreposição, ampliando os dois lados.</p></li>
+    </ol>
+    <p class="pull" style="margin-top:48px;color:var(--mist)">A página já provou que Itajaí quer ser descoberta.<br><em>Agora a gente organiza o caminho.</em></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="brand">/PLAN</span>
+    <span>Diagnóstico · O Melhor de Itajaí</span>
+    <span>Junho 2026 · Dados 20 mai – 18 jun</span>
+  </div>
+</footer>
+
+<script>
+  const prog=document.getElementById('progress');
+  window.addEventListener('scroll',()=>{
+    const h=document.documentElement;
+    const scrolled=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;
+    prog.style.width=scrolled+'%';
+  },{passive:true});
+</script>
+</body>
+</html>
